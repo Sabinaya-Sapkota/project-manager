@@ -105,7 +105,9 @@ fn make_backup(c: &Connection, dir: &Path, tag: &str) -> R<PathBuf> {
     Ok(f)
 }
 fn backup_names(dir: &Path) -> Vec<String> {
-    let mut v: Vec<String> = fs::read_dir(dir.join("backups")).map(|r| r.filter_map(Result::ok).map(|x| x.file_name().to_string_lossy().to_string()).filter(|n| n.starts_with("backup-") && n.ends_with(".db")).collect()).unwrap_or_default();
+    // A missing backups folder just means "no backups yet".
+    let Ok(entries) = fs::read_dir(dir.join("backups")) else { return Vec::new() };
+    let mut v: Vec<String> = entries.filter_map(Result::ok).map(|x| x.file_name().to_string_lossy().to_string()).filter(|n| n.starts_with("backup-") && n.ends_with(".db")).collect();
     v.sort(); v.reverse(); v
 }
 fn open_it(p: &Path) -> R<()> {
